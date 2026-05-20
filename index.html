@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Precision Poultry Tech: Broiler Feed Velocity Application</title>
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            /* Agri-Green Technical Palette */
+            --primary: #4ade80;    /* Vibrant Mint Green - makes text pop flawlessly against dark panels */
+            --secondary: #22c55e;  /* Neon Leaf Green - for accent indicators and glowing trails */
+            --accent: #f59e0b;     /* High-Visibility Amber Gold - for crucial data labels */
+            --text-main: #e2f0e7;  /* Fresh Sage White - easy reading font color for dark mode */
+            --light: #06130b;      /* Midnight Spruce Forest - Ultimate Dark Environment Background */
+            --panel-bg: #0e2718;   /* Dark Eucalyptus Leaf Teal - Premium organic color for content blocks */
+            --math-color: #a7f3d0; /* Soft Pale Emerald - for smooth formula reading */
+            
+            /* Biological Zone Colors used in Chart Background */
+            --zone-starter: rgba(34, 197, 94, 0.12);  
+            --zone-grower: rgba(234, 179, 8, 0.08);   
+            --zone-finisher: rgba(239, 68, 68, 0.08);  
+        }
+        
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background-color: var(--light);
+            color: var(--text-main);
+            margin: 0;
+            padding: 20px;
+            line-height: 1.6;
+        }
+        
+        /* Main Layout Grid - Keeps all separated sections beautifully organized */
+        .master-wrapper {
+            max-width: 1100px;
+            margin: 30px auto;
+            display: flex;
+            flex-direction: column;
+            gap: 25px; /* Creates clean spatial air gaps between every independent card */
+        }
+        
+        /* PREMIUM GLOW ARCHITECTURE: Shared base styles for all standalone cards */
+        .modular-box {
+            background: var(--panel-bg);
+            padding: 35px;
+            border-radius: 16px;
+            border: 1px solid #143d24;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            transition: transform 0.4s cubic-bezier(0.165, 0.84, 0.44, 1), 
+                        border-color 0.4s ease,
+                        box-shadow 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+        }
+        
+        /* WOW EFFECT: Pointing your mouse makes the square lift and bleed a radioactive emerald neon glow */
+        .modular-box:hover {
+            transform: translateY(-5px);
+            border-color: var(--secondary);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6), 
+                        0 0 30px rgba(34, 197, 94, 0.25);
+        }
+        
+        /* SEPARATE HEADER SECTION */
+        .header-panel {
+            text-align: center;
+            border-left: 5px solid var(--secondary);
+            border-right: 5px solid var(--secondary);
+            padding: 25px;
+        }
+        .header-panel h1 {
+            color: var(--primary);
+            margin: 0;
+            font-size: 2.3rem;
+            letter-spacing: 0.5px;
+            text-shadow: 0 0 15px rgba(74, 222, 128, 0.3);
+        }
+
+        h2 { 
+            color: var(--primary); 
+            margin-top: 0; 
+            border-bottom: 2px solid #1c5230; 
+            padding-bottom: 8px; 
+            font-size: 1.5rem;
+        }
+        h3 { color: var(--primary); }
+        
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 25px;
+        }
+        
+        @media (min-width: 768px) {
+            .dashboard-grid { grid-template-columns: 1fr 1fr; }
+        }
+        
+        /* Formulas stylized as mini dark mainframe consoles */
+        .math-box {
+            background: #050d08;
+            color: var(--math-color);
+            padding: 18px;
+            border-radius: 8px;
+            font-family: 'Consolas', 'Courier New', monospace;
+            font-size: 0.95rem;
+            margin: 15px 0;
+            overflow-x: auto;
+            border: 1px solid #143d24;
+            border-left: 5px solid var(--secondary);
+        }
+        .math-box span.func { color: #f43f5e; font-weight: bold; }
+        
+        /* Chart Window Area */
+        .chart-wrapper {
+            position: relative;
+            height: 450px;
+            width: 100%;
+            background: #091a10; /* Soft contrast background so the analytical chart lines punch through cleanly */
+            padding: 20px;
+            box-sizing: border-box;
+            border-radius: 12px;
+            border: 1px solid #143d24;
+        }
+        
+        /* Interactive Output Drawer */
+        #interactive-output {
+            background: #0b2e19;
+            border-left: 6px solid var(--secondary);
+            display: none;
+            animation: slideUpGlow 0.4s cubic-bezier(0.165, 0.84, 0.44, 1) forwards;
+        }
+
+        @keyframes slideUpGlow {
+            0% { transform: translateY(10px); opacity: 0; }
+            100% { transform: translateY(0); opacity: 1; box-shadow: 0 0 35px rgba(34, 197, 94, 0.3); }
+        }
+        
+        .output-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .stat-card {
+            background: var(--light);
+            padding: 20px;
+            border-radius: 8px;
+            border: 1px solid #143d24;
+        }
+        
+        .stat-label {
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            color: #89bfa2;
+            font-weight: 600;
+            letter-spacing: 0.8px;
+        }
+        
+        .stat-val {
+            font-size: 1.7rem;
+            font-weight: 700;
+            color: #ffffff;
+            margin-top: 5px;
+        }
+        
+        /* Standalone Footnotes Section */
+        .reference-section {
+            font-size: 0.9rem;
+            background: #081b10;
+        }
+        .reference-section h4 { margin-top: 0; color: var(--primary); font-size: 1.1rem; }
+        .reference-section ul { padding-left: 20px; margin-bottom: 0; }
+        .reference-section a { color: var(--secondary); font-weight: 600; text-decoration: none; }
+        .reference-section a:hover { text-decoration: underline; color: var(--primary); }
+        
+        /* Breathing Instruction Module */
+        .instruction-tag {
+            text-align: center;
+            font-weight: 600;
+            color: #ffffff;
+            background: #11331e;
+            padding: 14px;
+            border-radius: 8px;
+            border: 1px dashed var(--secondary);
+            animation: greenPulse 2.5s infinite alternate ease-in-out;
+        }
+
+        @keyframes greenPulse {
+            0% { box-shadow: 0 0 5px rgba(34, 197, 94, 0.1); border-color: rgba(34, 197, 94, 0.3); background: #0e2718; }
+            100% { box-shadow: 0 0 20px rgba(34, 197, 94, 0.4); border-color: rgba(34, 197, 94, 1); background: #143d24; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="master-wrapper">
+
+    <!-- SEPARATED SECTION 1: HEADER BANNER -->
+    <div class="modular-box header-panel">
+        <h1>Precision Poultry Tech: Feed Intake Velocity Analytics</h1>
+    </div>
+    
+    <!-- SEPARATED SECTION 2: THE SPLIT EXPLANATORY TILES -->
+    <div class="dashboard-grid">
+        <div class="modular-box">
+            <h2>The Biological Problem</h2>
+            <p>In modern Malaysian closed-house broiler operations, feed conversion efficiency is the primary driver of profitability. While tracking total feed stock consumed tells you your past inventory costs, precision husbandry requires analyzing the **velocity of feed consumption**.</p>
+            <p>Broiler growth kinetics follow an S-curve. By calculating the first derivative, $f'(x)$, automated systems monitor the exact daily acceleration of a bird's nutritional needs. This allows farm managers to calibrate automated feeding augers and, critically, use consumption velocity as a real-time health sensor to detect heat stress or disease outbreaks *before* clinical mortality spikes.</p>
+        </div>
+        
+        <div class="modular-box">
+            <h2>Calculus Architecture</h2>
+            <p>Cumulative feed intake (grams/bird) from Day 0 to Day 42 is modeled using a standard biological logistic growth equation:</p>
+            <div class="math-box">
+                <span class="func">f(x)</span> = 5200 / (1 + e^(-0.13 * (x - 26)))
+            </div>
+            <p>The first derivative <strong>f'(x)</strong>, derived using the chain rule, defines the instantaneous Feed Intake Velocity (grams/bird/day):</p>
+            <div class="math-box">
+                <span class="func">f'(x)</span> = (676 * e^(-0.13 * (x - 26))) / (1 + e^(-0.13 * (x - 26)))²
+            </div>
+        </div>
+    </div>
+
+    <!-- SEPARATED SECTION 3: INSTRUCTIONS BANNER -->
+    <div class="instruction-tag">
+        💡 Interactive Field Tool: Click directly on any node across the animated timeline to generate real-time feed intake velocity analytics.
+    </div>
+
+    <!-- SEPARATED SECTION 4: THE INTERACTIVE GRAPH BOX -->
+    <div class="modular-box">
+        <div class="chart-wrapper">
+            <canvas id="poultryChart"></canvas>
+        </div>
+    </div>
+
+    <!-- SEPARATED SECTION 5: LIVE ANALYTICAL READOUT (DRAWS DOWN ON NODE CLICK) -->
+    <div id="interactive-output" class="modular-box">
+        <h3 style="margin-top:0; color: var(--primary); font-size: 1.4rem;">Smart Hub Farm Analytics - Production Day <span id="span-day">0</span></h3>
+        <div class="output-grid">
+            <div class="stat-card">
+                <div class="stat-label">Cumulative Intake f(x)</div>
+                <div class="stat-val"><span id="span-fx">0</span> grams</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Intake Velocity f'(x)</div>
+                <div class="stat-val" style="color: var(--primary);"><span id="span-fprime">0</span> g/bird/day</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Kinetic Growth Phase</div>
+                <div class="stat-val" style="color: var(--accent);" id="span-phase">Acceleration</div>
+            </div>
+        </div>
+        <p><strong>Precision Husbandry Action Directive:</strong> <span id="span-explanation" style="color: #ffffff;">Select a timeline plot to generate analytics.</span></p>
+    </div>
+
+    <!-- SEPARATED SECTION 6: SCHOLARLY REFERENCES FOOTER -->
+    <div class="modular-box reference-section">
+        <h4>Data & Biological References</h4>
+        <p>The mathematical model and biological parameters presented in this application are derived from realistic performance objectives for commercial broiler strains managed in tropical environments.</p>
+        <ul>
+            <li><strong>Biological Baseline:</strong> Performance objectives adapted from the <em>Cobb 500 Broiler Performance & Nutrition Supplement</em> guidelines (Cobb-Vantress). 
+                <a href="https://www.cobb-vantress.com/" target="_blank">[Web Link]</a></li>
+            <li><strong>Operational Context:</strong> Poultry management standards aligned with closed-house ventilation recommendations provided by the <em>Department of Veterinary Services (DVS) Malaysia</em>. 
+                <a href="https://www.dvs.gov.my/" target="_blank">[Web Link]</a></li>
+        </ul>
+    </div>
+</div>
+
+<script>
+    // Mathematical engine equations (Logistic Growth)
+    function calculateFx(x) {
+        return 5200 / (1 + Math.exp(-0.13 * (x - 26)));
+    }
+
+    function calculateFPrime(x) {
+        const expTerm = Math.exp(-0.13 * (x - 26));
+        const denominator = Math.pow(1 + expTerm, 2);
+        return (676 * expTerm) / denominator;
+    }
+
+    // Build dataset arrays for 42-day production window
+    const productionDays = [];
+    const feedIntakeData = [];
+
+    for (let day = 0; day <= 42; day++) {
+        productionDays.push(day);
+        feedIntakeData.push(calculateFx(day).toFixed(1));
+    }
+
+    const ctx = document.getElementById('poultryChart').getContext('2d');
+    
+    // Dynamic chart color streams
+    const chartGradient = ctx.createLinearGradient(0, 0, 0, 400);
+    chartGradient.addColorStop(0, 'rgba(34, 197, 94, 0.4)');   // Neon green top tint
+    chartGradient.addColorStop(0.7, 'rgba(14, 39, 24, 0.1)');  // Smooth structural falloff
+    chartGradient.addColorStop(1, 'rgba(6, 19, 11, 0)');        // Merges into absolute dark frame
+
+    const poultryChart = new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: productionDays,
+            datasets: [{
+                label: 'Cumulative Feed Intake (grams per bird)',
+                data: feedIntakeData,
+                borderColor: '#4ade80', // Radiant Mint Green Line
+                borderWidth: 4,
+                backgroundColor: chartGradient,
+                fill: true,
+                tension: 0.2, 
+                pointBackgroundColor: '#ffffff',
+                pointBorderColor: '#22c55e', 
+                pointBorderWidth: 2,
+                pointRadius: 4,
+                pointHoverRadius: 9,
+                pointHoverBackgroundColor: '#f59e0b', // Amber gold point on tracker focus
+                pointHoverBorderColor: '#fff'
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            layout: { padding: { bottom: 10 } },
+            plugins: {
+                legend: { position: 'top', labels: { font: { size: 13, weight: '600' }, color: '#4ade80' } },
+                tooltip: {
+                    backgroundColor: 'rgba(14, 39, 24, 0.95)',
+                    titleFont: { size: 14 },
+                    bodyFont: { size: 13 },
+                    borderColor: '#22c55e',
+                    borderWidth: 1,
+                    callbacks: {
+                        footer: () => 'Click node to pull derivative velocity context'
+                    }
+                }
+            },
+            scales: {
+                x: {
+                    title: { display: true, text: 'Broiler Age (Days From Placement)', font: { size: 14, weight: '600' }, color: '#4ade80' },
+                    grid: { color: '#0e2718' },
+                    ticks: { color: '#e2f0e7' }
+                },
+                y: {
+                    title: { display: true, text: 'Total Feed Consumed (Grams)', font: { size: 14, weight: '600' }, color: '#4ade80' },
+                    min: 0,
+                    max: 5500,
+                    grid: { color: '#0e2718' },
+                    ticks: { color: '#e2f0e7', stepSize: 500 }
+                }
+            },
+            animation: {
+                duration: 2000,
+                easing: 'easeOutQuart'
+            },
+            onClick: (event, activeElements) => {
+                if (activeElements.length > 0) {
+                    const dataIndex = activeElements[0].index;
+                    const targetedDay = productionDays[dataIndex];
+                    
+                    const totalFeed = calculateFx(targetedDay);
+                    const feedVelocity = calculateFPrime(targetedDay);
+                    
+                    processHusbandryOutput(targetedDay, totalFeed, feedVelocity);
+                }
+            }
+        },
+        plugins: [{
+            id: 'zoneBackgrounds',
+            beforeDraw: (chart) => {
+                const { ctx, chartArea, scales: { x } } = chart;
+                
+                const zones = [
+                    { start: 0, end: 14, color: getComputedStyle(document.documentElement).getPropertyValue('--zone-starter') },
+                    { start: 14, end: 28, color: getComputedStyle(document.documentElement).getPropertyValue('--zone-grower') },
+                    { start: 28, end: 42, color: getComputedStyle(document.documentElement).getPropertyValue('--zone-finisher') }
+                ];
+
+                zones.forEach(zone => {
+                    const startX = x.getPixelForValue(zone.start);
+                    const endX = x.getPixelForValue(zone.end);
+                    ctx.fillStyle = zone.color;
+                    ctx.fillRect(startX, chartArea.top, endX - startX, chartArea.bottom - chartArea.top);
+                });
+            }
+        }]
+    });
+
+    function processHusbandryOutput(day, fx, fprime) {
+        const outputPanel = document.getElementById('interactive-output');
+        outputPanel.style.display = 'block';
+
+        document.getElementById('span-day').innerText = day;
+        document.getElementById('span-fx').innerText = Math.round(fx).toLocaleString();
+        document.getElementById('span-fprime').innerText = fprime.toFixed(2);
+
+        const phaseBox = document.getElementById('span-phase');
+        const explanationBox = document.getElementById('span-explanation');
+        
+        let growthPhase = "";
+        let narrative = "";
+
+        if (day <= 14) {
+            growthPhase = "Starter Phase (Brooding)";
+            phaseBox.style.color = "#4ade80"; 
+            narrative = `The chick's digestive infrastructure is establishing. Feed velocity is low (${fprime.toFixed(2)} g/day) but accelerating daily. Environmental temperature profiles must be warm (30-32°C). Automated systems should trigger frequent, small feed drops to stimulate early gut development and uniform flock growth.`;
+        } else if (day > 14 && day <= 28) {
+            growthPhase = "Grower Phase (Metabolic Peak)";
+            phaseBox.style.color = "#f59e0b"; 
+            narrative = `The flock has entered its highest metabolic acceleration phase (approaching the inflection point at Day 26). The chickens are adding muscle rapidly. At a velocity of ${fprime.toFixed(2)} g/day, the metabolic heat load inside the house is peaking. Ventilation systems *must* increase air exchange speed to remove heat safely. If a real-time sensor shows this derivative drop unexpectedly at this stage, immediately investigate for disease stress (e.g., Coccidiosis).`;
+        } else {
+            growthPhase = "Finisher Phase (Maturity Plateau)";
+            phaseBox.style.color = "#ef4444"; /* Crisp crimson alert text to cut dark emerald backdrop */
+            narrative = `Total food volume consumption is high, but the absolute consumption velocity is slowing down or flattening (${fprime.toFixed(2)} g/day). Growth efficiency is reaching its limits. Precision managers monitor feed conversion ratio (FCR) closely here; scheduling harvest within this window prevents feed waste and optimizes profitability before biomass gains flatline completely.`;
+        }
+
+        phaseBox.innerText = growthPhase;
+        explanationBox.innerText = narrative;
+
+        outputPanel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+</script>
+
+</body>
+</html>
